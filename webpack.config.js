@@ -70,22 +70,22 @@ module.exports = withModuleFederationPlugin({
     },
 
     // Theming
+    '@tmdjr/ngx-workshop-design-system': {
+      singleton: true,
+      strictVersion: true,
+      requiredVersion: '21.0.11',
+    },
+
     '@tmdjr/ngx-theme-picker': {
       singleton: true,
       strictVersion: true,
-      requiredVersion: '21.0.3',
+      requiredVersion: '21.0.6',
     },
 
     '@tmdjr/ngx-user-metadata': {
       singleton: true,
       strictVersion: true,
       requiredVersion: '21.0.7',
-    },
-
-    '@tmdjr/ngx-workshop-logger': {
-      singleton: true,
-      strictVersion: true,
-      requiredVersion: '0.4.0',
     },
 
     '@tmdjr/ngx-local-storage-client': {
@@ -110,6 +110,12 @@ module.exports = withModuleFederationPlugin({
       singleton: true,
       strictVersion: true,
       requiredVersion: '21.0.8',
+    },
+
+    '@tmdjr/ngx-workshop-logger': {
+      singleton: true,
+      strictVersion: true,
+      requiredVersion: '0.4.0',
     },
   },
 });
