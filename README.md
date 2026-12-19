@@ -80,15 +80,6 @@ rollback lives inside the document theme layer so it removes global glass withou
 suppressing CDK's dark-backdrop rule; marked glass and transparent dismissal
 backdrops retain their separate policies.
 
-Published 21.0.11 omits Material's protected label token for decorated raised
-buttons. A bridge scoped to `.ngx-button.mat-mdc-raised-button` maps it to
-`--button-ink`, leaving plain Material and legacy controls unchanged. Remove it
-when the owning design-system raised-button ink fix is adopted. Neutral is a dark
-palette, not a separate light mode; Light / Daylight uses `data-ngx-theme="light"`.
-Host-style regression tests retain 4.5:1 contrast, menu dismissal/focus restoration,
-disabled behavior, and unadopted control assertions in default and detached modes.
-TestBed keyboard dispatch is synthetic, not a trusted native-keyboard certification.
-
 Learner scheme rules are independent of the guarded `:has()` overlay-parent
 enhancement. The installed builder includes Firefox 112, while installed
 Browserslist metadata starts `css-has` at Firefox 121; neither is a runtime

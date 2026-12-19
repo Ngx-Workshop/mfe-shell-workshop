@@ -5,10 +5,7 @@ import { OVERLAY_DEFAULT_CONFIG } from '@angular/cdk/overlay';
 import { MatButtonModule } from '@angular/material/button';
 import { MatDialog, MatDialogModule } from '@angular/material/dialog';
 import { MatSelect, MatSelectModule } from '@angular/material/select';
-import { MatMenuModule } from '@angular/material/menu';
-import { MatIconModule } from '@angular/material/icon';
-import { provideNoopAnimations } from '@angular/platform-browser/animations';
-import { NgxButton, NgxPanel } from '@tmdjr/ngx-workshop-design-system';
+import { NgxPanel } from '@tmdjr/ngx-workshop-design-system';
 
 @Component({
   imports: [MatButtonModule, MatSelectModule, NgxPanel],
@@ -48,30 +45,6 @@ class FederatedLabTheme {}
 })
 class LabDialog {}
 
-@Component({
-  imports: [MatButtonModule, MatMenuModule, MatIconModule, NgxButton],
-  template: `
-    <div class="ngx-legacy-theme">
-      <button mat-raised-button color="primary" class="legacy-raised">Legacy raised</button>
-      <div class="ngx-learner-theme"><div class="ngx-design-system">
-        <button mat-raised-button color="primary" class="plain-raised">Plain raised</button>
-        <span class="primary-reference" style="color: var(--mat-sys-primary)">Primary</span>
-        <button mat-raised-button ngxButton motion="none" color="primary"
-          class="adopted-raised" [matMenuTriggerFor]="menu">
-          <mat-icon>add</mat-icon>Add Widget
-        </button>
-        <button mat-raised-button ngxButton motion="none" disabled
-          class="disabled-raised" (click)="activations = activations + 1">Disabled</button>
-        <mat-menu #menu="matMenu" class="ngx-design-system ngx-design-system-overlay">
-          <button mat-menu-item (click)="activations = activations + 1">Available widget</button>
-        </mat-menu>
-      </div></div>
-    </div>`,
-})
-class RaisedCommandTheme {
-  activations = 0;
-}
-
 describe('Scoped learner theme ownership', () => {
   let previousTheme: string | null;
   let legacyBody: boolean;
@@ -84,15 +57,6 @@ describe('Scoped learner theme ownership', () => {
     ['nasa-light', 'light', '#0032a0'], ['nasa-dark', 'dark', '#92b9ff'],
     ['reeses-light', 'light', '#a83e00'], ['reeses-dark', 'dark', '#ff5d00'],
   ];
-
-  function luminance(color: string): number {
-    const match = color.match(/^rgb\((\d+),\s*(\d+),\s*(\d+)\)$/);
-    if (!match) throw new Error(`Expected opaque RGB, received ${color}`);
-    return match.slice(1).map(Number).map(value => {
-      const channel = value / 255;
-      return channel <= 0.04045 ? channel / 12.92 : ((channel + 0.055) / 1.055) ** 2.4;
-    }).reduce((sum, channel, index) => sum + channel * [0.2126, 0.7152, 0.0722][index], 0);
-  }
 
   beforeEach(() => {
     previousTheme = document.documentElement.getAttribute('data-ngx-theme');
@@ -112,94 +76,6 @@ describe('Scoped learner theme ownership', () => {
     if (previousTheme === null) document.documentElement.removeAttribute('data-ngx-theme');
     else document.documentElement.setAttribute('data-ngx-theme', previousTheme);
   });
-
-  for (const mode of ['default', 'detached'] as const) {
-    it(`preserves raised command contrast, plain/legacy scope and menu focus in ${mode} mode`, async () => {
-      if (mode === 'detached') {
-        TestBed.overrideProvider(OVERLAY_DEFAULT_CONFIG, { useValue: { usePopover: false } });
-      }
-      TestBed.configureTestingModule({
-        imports: [RaisedCommandTheme],
-        providers: [provideNoopAnimations()],
-      });
-      const fixture = TestBed.createComponent(RaisedCommandTheme);
-      document.body.append(fixture.nativeElement);
-      try {
-        fixture.detectChanges();
-        await fixture.whenStable();
-        const host: HTMLElement = fixture.nativeElement;
-        const button = host.querySelector<HTMLButtonElement>('.adopted-raised')!;
-        const label = button.querySelector<HTMLElement>('.mdc-button__label')!;
-        const decoration = button.querySelector<HTMLElement>('.ngx-button-decoration')!;
-        const icon = button.querySelector<HTMLElement>('mat-icon')!;
-        const legacy = host.querySelector<HTMLElement>('.legacy-raised')!;
-        const plain = host.querySelector<HTMLElement>('.plain-raised')!;
-        const disabled = host.querySelector<HTMLButtonElement>('.disabled-raised')!;
-        for (const [theme, scheme] of themes) {
-          document.documentElement.setAttribute('data-ngx-theme', theme);
-          const ink = getComputedStyle(label).color;
-          const fill = getComputedStyle(decoration, '::before').backgroundColor;
-          const high = Math.max(luminance(ink), luminance(fill));
-          const low = Math.min(luminance(ink), luminance(fill));
-          expect((high + 0.05) / (low + 0.05)).withContext(`${theme}: ${ink} on ${fill}`).toBeGreaterThanOrEqual(4.5);
-          expect(getComputedStyle(icon).color).toBe(ink);
-          expect(getComputedStyle(button).colorScheme).toBe(scheme);
-          expect(decoration.getAttribute('aria-hidden')).toBe('true');
-          expect(label.textContent).toContain('Add Widget');
-          const range = document.createRange();
-          range.selectNodeContents(label);
-          expect(range.getBoundingClientRect().width).toBeGreaterThan(0);
-          if (theme === 'neutral') {
-            expect(ink).toBe('rgb(21, 37, 57)');
-            expect(fill).toBe('rgb(182, 200, 224)');
-          }
-          expect(getComputedStyle(legacy).color).toBe('rgb(0, 92, 187)');
-          expect(getComputedStyle(legacy).colorScheme).toBe('light');
-          expect(getComputedStyle(plain).color).toBe(getComputedStyle(host.querySelector('.primary-reference')!).color);
-          expect(plain.classList.contains('ngx-button')).toBeFalse();
-          expect(legacy.classList.contains('ngx-button')).toBeFalse();
-          button.focus();
-          expect(document.activeElement).toBe(button);
-          button.click();
-          fixture.detectChanges();
-          await fixture.whenStable();
-          const menu = document.querySelector<HTMLElement>('[role="menu"].ngx-design-system-overlay')!;
-          expect(menu).not.toBeNull();
-          const item = menu.querySelector<HTMLElement>('[role="menuitem"]')!;
-          expect(document.activeElement).toBe(item);
-          expect(!!menu.closest('.cdk-overlay-popover')).toBe(mode === 'default' && 'showPopover' in HTMLElement.prototype);
-          const removed = new Promise<void>((resolve, reject) => {
-            const observer = new MutationObserver(() => {
-              if (!menu.isConnected) {
-                observer.disconnect();
-                clearTimeout(timeout);
-                resolve();
-              }
-            });
-            const timeout = setTimeout(() => {
-              observer.disconnect();
-              reject(new Error('Menu remained mounted after Escape'));
-            }, 1000);
-            observer.observe(document.body, { childList: true, subtree: true });
-          });
-          item.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', code: 'Escape', keyCode: 27, bubbles: true }));
-          fixture.detectChanges();
-          await fixture.whenStable();
-          await removed;
-          expect(document.querySelector('[role="menu"].ngx-design-system-overlay')).toBeNull();
-          expect(document.activeElement).toBe(button);
-          expect(disabled.disabled).toBeTrue();
-          disabled.click();
-          disabled.focus();
-          expect(document.activeElement).toBe(button);
-          expect(fixture.componentInstance.activations).toBe(0);
-        }
-      } finally {
-        fixture.destroy();
-        fixture.nativeElement.remove();
-      }
-    });
-  }
 
   it('resolves inherited colors before applying scoped Material roles without changing legacy controls', () => {
     const fixture = TestBed.createComponent(FederatedLabTheme);

@@ -22,12 +22,6 @@
   }
 }
 @include ngx.button-styles();
-// Published 21.0.11 omits elevated-button ink; remove when the owning fix is adopted.
-html .ngx-button.mat-mdc-raised-button {
-  @include mat.button-overrides((
-    protected-label-text-color: var(--button-ink),
-  ));
-}
 @include ngx.code-styles();
 @include ngx.overlay-policy();
 
