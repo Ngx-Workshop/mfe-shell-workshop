@@ -11,13 +11,61 @@
 @use 'ngx-editor-js2-mermaidjs-drag-preview.scss';
 @use 'ngx-editor-js2-panel-drag-preview.scss';
 
-// Supply shared assets once; migrate Material tokens per workspace while legacy
-// remotes continue to use the existing body palette selected by the theme picker.
+// Layer public document defaults below existing component styles. Legacy defaults
+// below retain their pre-migration behavior; adopted scopes opt into the policy.
+@layer ngx-workshop-theme {
+  @include ngx.theme();
+
+  // Roll back only the document glass treatment, not CDK's author-layer background.
+  html .ngx-legacy-theme .cdk-overlay-backdrop {
+    background: revert-layer;
+  }
+}
 @include ngx.button-styles();
 @include ngx.code-styles();
+@include ngx.overlay-policy();
 
-:root {
-  @include ngx.tokens();
+// Keep unmarked controls and overlays on their existing Azure theme until their
+// route hosts adopt the design-system adapter. Semantic tokens come from html.
+.ngx-legacy-theme {
+  color-scheme: light;
+  @include mat.theme((
+    color: (theme-type: light, primary: mat.$azure-palette, tertiary: mat.$blue-palette),
+    typography: Roboto,
+    density: 0,
+  ));
+  color: var(--mat-sys-on-surface);
+  background: var(--mat-sys-surface);
+}
+
+:where(.ngx-legacy-theme, .ngx-legacy-theme *, .ngx-legacy-theme *::before, .ngx-legacy-theme *::after) {
+  box-sizing: revert;
+}
+
+:where(.ngx-legacy-theme) :where(h1, h2, h3, h4, h5, h6) {
+  font-family: inherit;
+}
+
+:where(.ngx-legacy-theme :focus-visible) {
+  outline: revert;
+  outline-offset: revert;
+}
+
+:where(.ngx-legacy-theme .cdk-overlay-backdrop) {
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+
+.ngx-learner-theme {
+  color-scheme: dark;
+}
+
+// Keep relational selectors out of the learner rule for targets without :has().
+@supports selector(:has(*)) {
+  .cdk-overlay-pane:has(> .ngx-design-system-overlay),
+  .cdk-global-overlay-wrapper:has(> .ngx-design-system-overlay) {
+    color-scheme: dark;
+  }
 }
 
 .ngx-design-system,
@@ -31,26 +79,34 @@
     box-sizing: border-box;
   }
 
+  :where(h1, h2, h3, h4, h5, h6) {
+    font-family: var(--ngx-font-heading);
+  }
+
   :focus-visible {
     outline: 2px solid var(--ngx-color-primary);
     outline-offset: 4px;
   }
 }
 
-// Public CDK backdrop class, scoped to migrated dialogs.
-.ngx-design-system-backdrop {
-  background: var(--ngx-overlay-backdrop-fallback);
-  @supports (backdrop-filter: blur(1px)) {
-    background: var(--ngx-overlay-backdrop-tint);
-    backdrop-filter: blur(var(--ngx-overlay-backdrop-blur))
-      saturate(var(--ngx-overlay-backdrop-saturation));
-  }
-  @media (prefers-reduced-transparency: reduce) {
-    background: var(--ngx-overlay-backdrop-fallback);
-    backdrop-filter: none;
+@each $theme in light, amber-light, teal-light, nasa-light, reeses-light {
+  html[data-ngx-theme='#{$theme}'] {
+    .ngx-learner-theme {
+      color-scheme: light;
+    }
+    @supports selector(:has(*)) {
+      .cdk-overlay-pane:has(> .ngx-design-system-overlay),
+      .cdk-global-overlay-wrapper:has(> .ngx-design-system-overlay) {
+        color-scheme: light;
+      }
+    }
+    .ngx-design-system,
+    .ngx-design-system-overlay {
+      @include ngx.material-adapter(light);
+      color-scheme: light;
+    }
   }
 }
-
 
 .cm-editor {
   font-size: 1rem;

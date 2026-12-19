@@ -71,6 +71,19 @@ For more information on using the Angular CLI, including detailed command refere
 
 ## Structural design-system integration
 
-Structural remotes opt into `.ngx-design-system`; their Material menus use `.ngx-design-system-overlay`. The shell supplies Ngx semantic tokens, button styles and the scoped Material adapter, including portaled overlays. Package version 21.0.2 includes the shaped button hover fix. Existing journey palettes remain body-scoped.
+Structural and adopted learner remotes opt into `.ngx-design-system`; their Material
+menus/selects use `.ngx-design-system-overlay` and dialogs additionally use
+`.ngx-design-system-backdrop`. The shell supplies the published 21.0.11 semantic
+themes and embedded fonts, with the Material adapter scoped to adopted surfaces.
+Unmarked controls retain the body-scoped Azure light theme. The legacy backdrop
+rollback lives inside the document theme layer so it removes global glass without
+suppressing CDK's dark-backdrop rule; marked glass and transparent dismissal
+backdrops retain their separate policies.
+
+Learner scheme rules are independent of the guarded `:has()` overlay-parent
+enhancement. The installed builder includes Firefox 112, while installed
+Browserslist metadata starts `css-has` at Firefox 121; neither is a runtime
+certification or a change to product browser policy. Integration tests cover both
+Material's default inline popovers (when supported) and detached overlays.
 
 The structural mode determines desktop rail allocation: full 176px, relaxed 136px, compact 88px. At 720px and below, the grid places the navigation above the header and content, with no reserved side column. Mobile resizing does not change the active mode or menu data. Disabled navigation removes its grid allocation. Dynamic loading passes both the current role and mode before the first remote render.
