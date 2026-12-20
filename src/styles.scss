@@ -29,16 +29,27 @@
 // route hosts adopt the design-system adapter. Semantic tokens come from html.
 .ngx-legacy-theme {
   color-scheme: light;
-  @include mat.theme((
-    color: (theme-type: light, primary: mat.$azure-palette, tertiary: mat.$blue-palette),
-    typography: Roboto,
-    density: 0,
-  ));
+  @include mat.theme(
+    (
+      color: (
+        theme-type: light,
+        primary: mat.$azure-palette,
+        tertiary: mat.$blue-palette,
+      ),
+      typography: Roboto,
+      density: 0,
+    )
+  );
   color: var(--mat-sys-on-surface);
   background: var(--mat-sys-surface);
 }
 
-:where(.ngx-legacy-theme, .ngx-legacy-theme *, .ngx-legacy-theme *::before, .ngx-legacy-theme *::after) {
+:where(
+    .ngx-legacy-theme,
+    .ngx-legacy-theme *,
+    .ngx-legacy-theme *::before,
+    .ngx-legacy-theme *::after
+  ) {
   box-sizing: revert;
 }
 
@@ -75,7 +86,10 @@
   color: var(--ngx-color-text);
   font-family: var(--ngx-font-body);
 
-  &, *, *::before, *::after {
+  &,
+  *,
+  *::before,
+  *::after {
     box-sizing: border-box;
   }
 
@@ -89,7 +103,9 @@
   }
 }
 
-@each $theme in light, amber-light, teal-light, nasa-light, reeses-light {
+@each $theme in light, amber-light, teal-light, nasa-light,
+  reeses-light
+{
   html[data-ngx-theme='#{$theme}'] {
     .ngx-learner-theme {
       color-scheme: light;
@@ -118,8 +134,7 @@
   font-variant-ligatures: contextual;
 }
 
-.ngx-editor-js2-block.cdk-drag-preview,
-.ngx-editor-js2-block {
+ngx-editor-js2-viewer {
   --mat-sys-body-large: 400 1.25rem / 1.75rem Roboto;
   --mat-sys-body-large-font: Roboto;
   --mat-sys-body-large-line-height: 1.75rem;
