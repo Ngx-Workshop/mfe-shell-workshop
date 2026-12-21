@@ -104,7 +104,7 @@
 }
 
 @each $theme in light, amber-light, teal-light, nasa-light,
-  reeses-light
+  reeses-light, academy-light, rewind-light
 {
   html[data-ngx-theme='#{$theme}'] {
     .ngx-learner-theme {
@@ -121,6 +121,49 @@
       @include ngx.material-adapter(light);
       color-scheme: light;
     }
+  }
+}
+
+// Legacy controls inherit the document's component variables unless we
+// explicitly keep their filled actions on the Azure system roles.
+html:is([data-ngx-theme^='academy-'], [data-ngx-theme^='rewind-']) {
+  .ngx-legacy-theme {
+    @include mat.button-overrides((
+      filled-container-color: var(--mat-sys-primary),
+      filled-label-text-color: var(--mat-sys-on-primary),
+    ));
+  }
+
+  // The scoped adapter above resets some of the 21.0.13 component defaults.
+  // Resolve them from the active family's tokens for both inline and CDK hosts.
+  .ngx-design-system,
+  .ngx-design-system-overlay {
+    @include mat.theme-overrides((outline: var(--ngx-color-outline)));
+    @include mat.button-overrides((
+      filled-container-color: var(--ngx-color-action),
+      filled-label-text-color: var(--ngx-color-on-action),
+      filled-label-text-font: var(--ngx-font-body),
+      outlined-label-text-font: var(--ngx-font-body),
+      text-label-text-font: var(--ngx-font-body),
+      filled-label-text-tracking: normal,
+      outlined-label-text-tracking: normal,
+    ));
+    @include mat.card-overrides((outlined-container-color: var(--ngx-color-surface)));
+    @include mat.dialog-overrides((
+      container-shape: var(--ngx-radius),
+      container-color: var(--ngx-color-surface),
+    ));
+    @include mat.progress-bar-overrides((
+      active-indicator-height: 7px,
+      track-height: 7px,
+      track-shape: 4px,
+    ));
+    @include mat.chips-overrides((outline-color: var(--ngx-color-outline)));
+    @include mat.snack-bar-overrides((
+      container-color: var(--ngx-color-text),
+      supporting-text-color: var(--ngx-color-canvas),
+      button-color: var(--ngx-color-canvas),
+    ));
   }
 }
 

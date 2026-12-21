@@ -48,8 +48,10 @@ class LabDialog {}
 describe('Scoped learner theme ownership', () => {
   let previousTheme: string | null;
   let legacyBody: boolean;
-  // Expectations are from the installed 21.0.11 public theme Sass, not the adapter.
+  // Expectations are from the installed 21.0.13 public theme Sass, not the adapter.
   const themes = [
+    ['academy-light', 'light', '#2249ca'], ['academy-dark', 'dark', '#a3c3ff'],
+    ['rewind-light', 'light', '#5627ca'], ['rewind-dark', 'dark', '#ff77b8'],
     ['neon', 'dark', '#27f5ef'], ['light', 'light', '#006b70'],
     ['neutral', 'dark', '#b6c8e0'],
     ['amber-light', 'light', '#8a5200'], ['amber', 'dark', '#ffb547'],
@@ -100,6 +102,24 @@ describe('Scoped learner theme ownership', () => {
       expect(getComputedStyle(host.querySelector('.legacy-heading')!).fontFamily).toContain('Roboto');
       expect(getComputedStyle(host.querySelector('.legacy-box')!).boxSizing).toBe('content-box');
       expect(host.querySelector('.legacy-box')!.getBoundingClientRect().width).toBe(140);
+    }
+  });
+
+  it('uses the learner action fill and text contrast roles inside adopted surfaces', () => {
+    const fixture = TestBed.createComponent(FederatedLabTheme);
+    fixture.detectChanges();
+    const button = fixture.nativeElement.querySelector('.migrated');
+    for (const [theme, fill, ink, font] of [
+      ['academy-light', 'rgb(34, 73, 202)', 'rgb(255, 255, 255)', 'Inter'],
+      ['academy-dark', 'rgb(163, 195, 255)', 'rgb(16, 34, 73)', 'Inter'],
+      ['rewind-light', 'rgb(255, 105, 174)', 'rgb(32, 23, 73)', 'Space Grotesk'],
+      ['rewind-dark', 'rgb(255, 119, 184)', 'rgb(33, 23, 68)', 'Space Grotesk'],
+    ]) {
+      document.documentElement.setAttribute('data-ngx-theme', theme);
+      const styles = getComputedStyle(button);
+      expect(styles.backgroundColor).withContext(theme).toBe(fill);
+      expect(styles.color).withContext(theme).toBe(ink);
+      expect(styles.fontFamily).withContext(theme).toContain(font);
     }
   });
 

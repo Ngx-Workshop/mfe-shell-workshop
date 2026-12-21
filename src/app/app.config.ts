@@ -25,10 +25,10 @@ import { NgxEditorJs2MermaidjsComponent } from '@tmdjr/ngx-editor-js2-mermaidjs'
 import { NgxEditorJs2MfeLoaderComponent } from '@tmdjr/ngx-editor-js2-mfe-loader';
 import { NgxEditorJs2PanelComponent } from '@tmdjr/ngx-editor-js2-panel';
 import { NgxEditorJs2PopQuizComponent } from '@tmdjr/ngx-editor-js2-pop-quiz';
-import { ThemePickerService } from '@tmdjr/ngx-theme-picker';
 import { authInterceptor } from '@tmdjr/ngx-user-metadata';
 import { firstValueFrom, forkJoin, tap } from 'rxjs';
 import { routes } from './app.routes';
+import { provideWorkshopThemes } from './workshop-themes';
 import { MfeRegistryService } from './services/mfe-registry.service';
 import { NavigationalListService } from './services/navigational-list.service';
 
@@ -55,10 +55,8 @@ function initializerFn() {
 
 export const appConfig: ApplicationConfig = {
   providers: [
+    provideWorkshopThemes(),
     provideAppInitializer(initializerFn),
-    provideAppInitializer(() => {
-      inject(ThemePickerService);
-    }),
     provideAppInitializer(() => {
       inject(MatIconRegistry).setDefaultFontSetClass(
         'material-symbols-outlined',

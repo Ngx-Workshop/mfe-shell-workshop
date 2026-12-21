@@ -19,7 +19,7 @@ import { MfeRegistryService } from './services/mfe-registry.service';
   template: `
     @if (viewModel$ | async; as vm) {
       <div
-        class="layout"
+        class="layout ngx-learner-theme"
         [class.no-nav]="vm.modes.nav === 'disabled'"
         [attr.data-nav-mode]="vm.modes.nav"
       >
@@ -66,6 +66,9 @@ import { MfeRegistryService } from './services/mfe-registry.service';
         --ngx-rail-width: 88px;
       }
       .layout {
+        background: var(--ngx-color-canvas);
+        color: var(--ngx-color-text);
+        font-family: var(--ngx-font-body);
         display: grid;
         grid-template-columns: var(--ngx-rail-width, 176px) minmax(0, 1fr);
         grid-template-rows: auto 1fr auto;

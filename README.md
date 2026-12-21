@@ -69,11 +69,20 @@ Angular CLI does not come with an end-to-end testing framework by default. You c
 
 For more information on using the Angular CLI, including detailed command references, visit the [Angular CLI Overview and Command Reference](https://angular.dev/tools/cli) page.
 
+## Workshop themes
+
+The shell registers Academy and Rewind on the shared theme picker before
+loading any remotes. Academy Light is the first-visit default. A saved
+`rewind` or `academy` choice restores the family, and `dark-mode` restores
+the mode independently. Legacy and unknown family names fall back to Academy
+while retaining dark mode. The picker writes the active variant to
+`html[data-ngx-theme]` for the shell, navigation, header and adopted journeys.
+
 ## Structural design-system integration
 
 Structural and adopted learner remotes opt into `.ngx-design-system`; their Material
 menus/selects use `.ngx-design-system-overlay` and dialogs additionally use
-`.ngx-design-system-backdrop`. The shell supplies the published 21.0.11 semantic
+`.ngx-design-system-backdrop`. The shell supplies the published 21.0.13 semantic
 themes and embedded fonts, with the Material adapter scoped to adopted surfaces.
 Unmarked controls retain the body-scoped Azure light theme. The legacy backdrop
 rollback lives inside the document theme layer so it removes global glass without
