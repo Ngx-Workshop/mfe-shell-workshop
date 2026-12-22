@@ -1,3 +1,4 @@
+import { StudyActivityService } from './services/study-activity.service';
 import { AsyncPipe } from '@angular/common';
 import { Component, inject } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
@@ -145,6 +146,7 @@ export class App {
   });
 
   constructor() {
+    inject(StudyActivityService).start();
     this.router.events
       .pipe(
         takeUntilDestroyed(),
